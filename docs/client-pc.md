@@ -5,7 +5,8 @@ Apple Silicon の Mac が対象。chezmoi は使わない（理由は [ADR 0002]
 ```sh
 base=https://github.com/uitspitss/dotfiles/releases/download/client-pc
 cd "$(mktemp -d)" &&
-  curl -fsSLO "$base/client-pc.tar.gz" -O "$base/client-pc.tar.gz.sha256" &&
+  curl -fsSL --fail-early --retry 5 --retry-all-errors \
+    -O "$base/client-pc.tar.gz" -O "$base/client-pc.tar.gz.sha256" &&
   shasum -a 256 -c client-pc.tar.gz.sha256 &&
   tar -xzf client-pc.tar.gz &&
   ./client-pc/install.sh

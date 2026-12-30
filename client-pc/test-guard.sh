@@ -58,6 +58,40 @@ cases client <<'CASES'
 0|gh pr create --draft=true
 2|gh pr comment 12 --body-file - <<'EOF'\ntext $(x)\nEOF
 0|git commit -m "$(cat <<'EOF'\nit's done\nEOF\n)" && gh pr view
+0|gh issue view "$(cat n)" && gh api "repos/$(cat r)/issues"
+0|git commit -m "$(cat <<'EOF'\ngh の設定を直す\nEOF\n)"
+2|gh secret set X -R other/oss -b "$(cat s)"
+2|gh run rerun "$(cat id)" -R other/oss
+2|gh workflow run "$(cat w)"
+2|$(which gh) issue create -R other/oss
+2|G=gh; $G issue create -R other/oss
+2|gh issue create -R other/oss -t --help
+2|gh pr create -t --help
+0|gh pr create --help
+2|gh pr review -a https://github.com/other/oss/pull/1
+2|gh pr review --comment https://github.com/other/oss/pull/1 -b x
+2|gh pr merge -m https://github.com/other/oss/pull/1
+2|gh pr merge -r https://github.com/other/oss/pull/1
+0|gh pr review 1 --comment -b "$BODY"
+0|gh pr review 1 -r -b x
+0|gh issue close 1 -r "not planned" -c "$MSG"
+0|gh release create v1 -t x -n "$NOTES"
+2|gh agent-task create -R other/oss x
+2|GH_REPO=other/oss gh api 'repos/{owner}/{repo}/issues' -f title=x
+0|GH_REPO=client/repo gh api 'repos/{owner}/{repo}/issues' -f title=x
+2|export GH_REPO; gh issue create -t x
+2|GH_REPO=other/oss; gh issue create -t x
+2|bash -ce "gh issue create -R other/oss"
+2|bash -c -e "gh issue create -R other/oss"
+2|fish --command "gh issue create -R other/oss"
+2|fish --command="gh issue create -R other/oss"
+2|command cd ../oss && gh issue create -t x
+2|env -C ../oss gh issue create -t x
+2|>/tmp/o gh issue create -R other/oss
+2|2>&1 gh issue create -R other/oss
+0|>/tmp/o gh issue create -t x
+2|find . -name x -exec gh issue close 1 ;
+0|which gh; brew install gh jq; grep -rn gh src
 0|gh issue comment 1 -b 'use `x` and $(y)'
 0|GH_REPO=client/repo gh pr create --draft
 0|if true; then gh issue close 3; fi

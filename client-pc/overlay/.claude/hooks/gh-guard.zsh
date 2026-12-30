@@ -108,12 +108,18 @@ next_arg() {
 
 # リポジトリへの投稿ではないもの
 ignored_groups=(auth config alias extension ext extensions completion version help search status browse codespace cs copilot
-  attestation at preview ssh-key gpg-key org ruleset rs cache gist project licenses agent-task co)
-repo_groups=(issue pr release label repo workflow run secret variable discussion)
+  attestation at preview ssh-key gpg-key org ruleset rs cache gist project licenses co)
+repo_groups=(issue pr release label repo workflow run secret variable discussion agent-task)
 reads=(view list ls status diff checks checkout co watch download verify verify-asset)
 repo_ignored=(view list ls clone create new set-default gitignore license read-dir read-file)
-# 本文や題名など、値が投稿先にならないフラグ
-value_flags=(-a -b -B -c -F -H -l -m -n -p -r -t -T --add-assignee --add-label --add-project --add-reviewer --assignee
+# 本文や題名など、値が投稿先にならないフラグ。短いフラグはサブコマンドによって値を取るかどうかが違うので分ける。
+# 載せ忘れると値を投稿先とみなして止めることがあるだけだが、余分に載せると投稿先を見落とす
+typeset -A short_value_flags=(
+  'issue create' abFlmpTt 'issue new' abFlmpTt 'issue edit' bFmt 'issue comment' bF 'issue close' cr 'issue reopen' c 'issue lock' r
+  'pr create' aBbFHlmprTt 'pr new' aBbFHlmprTt 'pr edit' BbFmt 'pr comment' bF 'pr review' bF 'pr merge' AbFt 'pr close' c 'pr reopen' c 'pr lock' r
+  'release create' Fnt 'release new' Fnt 'release edit' Fnt 'label create' cd 'label edit' cdn 'workflow run' fFr
+  'secret set' abefo 'variable set' befo)
+value_flags=(--add-assignee --add-label --add-project --add-reviewer --assignee
   --attach --author-email --base --body --body-file --color --comment --description --head --field --label
   --match-head-commit --milestone --name --notes --notes-file --notes-start-tag --org --parent --project --reason
   --recover --ref --remove-assignee --remove-label --remove-project --remove-reviewer --reviewer --subject --tag
@@ -163,7 +169,13 @@ check_api() { # 引数: gh api の引数。any_expands と any_splits は呼び�
     deny "gh api の投稿先を判定できない: $endpoint"
   fi
   local owner=$match[1] rest=$match[2]
-  if [[ $owner == ('{owner}'|:owner) ]]; then check_cwd; else check_owner $owner; fi
+  if [[ $owner != ('{owner}'|:owner) ]]; then
+    check_owner $owner
+  elif [[ -n $env_repo ]]; then
+    check_repo $env_repo
+  else
+    check_cwd
+  fi
   [[ $rest == /pulls(/|)(\?*|) ]] && (( ! ${fields[(I)draft=true]} )) && deny $draft_only
   return 0
 }
@@ -184,7 +196,7 @@ next_subcommand() { # サブコマンドを sub に入れる。その前に置�
 }
 
 check_gh() { # 引数: gh より後ろの単語。env_repo、appended、any_splits、target_expands は呼び出し元が決める
-  local words=("$@") before=() positional=() sub group w prev i explicit=0
+  local words=("$@") before=() positional=() sub group w prev i explicit=0 takes_value
   next_subcommand
   group=$sub
   if [[ $group == api ]]; then
@@ -201,28 +213,33 @@ check_gh() { # 引数: gh より後ろの単語。env_repo、appended、any_spli
   else
     (( ${reads[(Ie)$sub]} )) && return
   fi
-  (( ${words[(Ie)--help]} )) && return
+  # 後ろにある --help は、ほかのフラグの値かもしれない
+  [[ $words[1] == --help ]] && return
   (( ! appended )) || deny 'gh の書き込みは xargs などで引数を足さずに実行すること'
   (( ! any_splits )) || deny 'gh の書き込みでは、引用符の外に変数やワイルドカードを書かないこと'
 
+  local values=("${value_flags[@]}") key="$group $sub"
+  values+=(-${(s::)^short_value_flags[$key]})
+  # gh pr review の --comment は値を取らない
+  [[ $key == 'pr review' ]] && values=("${(@)values:#--comment}")
   words=("${before[@]}" "${words[@]}")
   for (( i = 1; i <= $#words; i++ )); do
     w=$words[i] prev=
     (( i > 1 )) && prev=$words[i-1]
-    # 同じ短いフラグでもサブコマンドによって値を取るかどうかが違う。-R らしいものはすべて調べ、
-    # 値かもしれない位置にあるものは、投稿先を指定したとはみなさない
+    takes_value=${values[(Ie)$prev]}
+    # -R らしいものはすべて調べ、値の位置にあるものは、投稿先を指定したとはみなさない
     if [[ $w == (-[A-Za-z]#R|--repo) ]]; then
       check_repo "$words[i+1]"
     elif [[ $w == (-R?*|--repo=*) ]]; then
       check_repo "${${${w#--repo=}#-R}#=}"
     else
-      if [[ $w != -* && $prev != (-[A-Za-z]#R|--repo) ]] && (( ! ${value_flags[(Ie)$prev]} )); then
+      if [[ $w != -* && $prev != (-[A-Za-z]#R|--repo) ]] && (( ! takes_value )); then
         [[ $w != *'$'* ]] || deny 'gh の対象を読み取れない。番号や URL は変数を使わずに書くこと'
         positional+=("$w")
       fi
       continue
     fi
-    (( ${value_flags[(Ie)$prev]} )) || explicit=1
+    (( takes_value )) || explicit=1
   done
 
   [[ $group == pr && $sub == (create|new) ]] && check_draft "${words[@]}"
@@ -248,8 +265,27 @@ separators=(';' ';;' ';&' ';|' '&' '&&' '&|' '&!' '|' '||' '|&' '(' ')' '{' '}' 
 shells='(bash|sh|zsh|dash|ksh|fish)'
 # 後ろに書かれた別のコマンドを実行するもの
 wrappers='(env|command|builtin|exec|nohup|time|sudo|nice|timeout|gtimeout|caffeinate|stdbuf|xargs|parallel|noglob|nocorrect)'
-# 読み切れない文字列に、GitHub への書き込みらしいものがあるか
-gh_write='(^|[^A-Za-z0-9_.-])["'\'']?gh["'\'']?[[:space:]].*(create|new|comment|edit|close|reopen|review|merge|ready|lock|delete|transfer|fork|upload|-X|--method|-f|-F|field|--input)'
+
+# 単語に分けられない文字列に、読み取りだと言い切れない gh があるか
+maybe_writes() {
+  local rest=${1//[\\\"\']/} group sub args
+  while [[ $rest =~ '(^|[^A-Za-z0-9_.-])gh[)}`]*[[:space:]]+([^;&|]*)' ]]; do
+    args=(${=match[2]}) rest=${rest[MEND-$#match[2],-1]}
+    group=$args[1] sub=$args[2]
+    # 文章の中の gh には、英数字以外が続くことが多い
+    [[ $group == [A-Za-z\$-]* ]] || continue
+    (( ${ignored_groups[(Ie)$group]} )) && continue
+    if [[ $group == api ]]; then
+      [[ "$args" == *' '(-[A-Za-z]#[XfF]|--method|--field|--raw-field|--input)* ]] || continue
+    elif [[ $group == repo ]]; then
+      (( ${repo_ignored[(Ie)$sub]} )) && continue
+    elif (( ${repo_groups[(Ie)$group]} && ${reads[(Ie)$sub]} )); then
+      continue
+    fi
+    return 0
+  done
+  return 1
+}
 
 check_command() {
   local text=$1 depth=${2:-0} raw nested expands splits
@@ -260,7 +296,7 @@ check_command() {
     inspect "$raw"
     [[ $raw == [0-9]#'<<'* ]] && nested=1
     if (( nested )); then
-      if [[ $text =~ $gh_write ]]; then
+      if maybe_writes $text; then
         deny 'GitHub への書き込みは、ヒアドキュメントや $(...) を使わずに単独で実行すること。本文はファイルに書いて --body-file で渡す'
       fi
       return
@@ -283,14 +319,18 @@ check_simple() { # $1: 入れ子の深さ, 残り: 1つのコマンドの単語 
   for raw in "${raws[@]}"; do words+=("${(Q)raw}"); done
   while (( $#words )); do
     w=$words[1] name=${words[1]:t}
-    if [[ $w == GH_REPO=* ]]; then
+    if [[ $raws[1] == ([0-9]#|\&)[\<\>]* ]]; then
+      # コマンドの前に書かれたリダイレクト。記号だけの単語なら、次の単語が行き先
+      if [[ $raws[1] == ([0-9]#|\&)[\<\>\&\|]## ]] && (( $#words > 1 )); then shift words raws; fi
+    elif [[ $w == GH_REPO=* ]]; then
       env_repo=${w#*=}
     elif [[ $w == [A-Za-z_][A-Za-z0-9_]#(+|)=* || $w == (if|then|elif|else|while|until|do|!) ]]; then
       :
     elif [[ $name == ${~wrappers} ]]; then
       [[ $name == (xargs|parallel) ]] && appended=1
       # オプションと、その値らしいもの (秒数など) を飛ばす
-      while (( $#words > 1 )) && [[ $words[2] != [A-Za-z_][A-Za-z0-9_]#=* && ${words[2]:t} != (${~shells}|${~wrappers}|gh|eval) ]]; do
+      while (( $#words > 1 )) && [[ $words[2] != [A-Za-z_][A-Za-z0-9_]#=* && ${words[2]:t} != (${~shells}|${~wrappers}|gh|eval|cd|pushd|popd|chdir) ]]; do
+        [[ $name == env && $words[2] == (-[A-Za-z]#C*|--chdir*) ]] && moves=1
         shift words raws
       done
     else
@@ -298,16 +338,24 @@ check_simple() { # $1: 入れ子の深さ, 残り: 1つのコマンドの単語 
     fi
     shift words raws
   done
-  (( $#words )) || return 0
+  if (( ! $#words )); then
+    # コマンドのない代入は、export 済みの GH_REPO を書き換えることがある
+    [[ -z $env_repo ]] || deny 'GH_REPO だけを先に設定せず、-R OWNER/REPO を付けること'
+    return 0
+  fi
   case $name in
     cd | pushd | popd | chdir) moves=1 ;;
     export | declare | typeset)
-      (( ${words[(I)GH_REPO=*]} )) && deny 'GH_REPO を export せず、-R OWNER/REPO を付けること'
+      (( ${words[(I)GH_REPO(=*|)]} )) && deny 'GH_REPO を export せず、-R OWNER/REPO を付けること'
       ;;
     eval) check_command "${words[2,-1]}" $((depth + 1)) ;;
     ${~shells})
-      i=${words[(I)-[A-Za-z]#c]}
-      (( i )) && check_command "$words[i+1]" $((depth + 1))
+      # -c のあとにほかのオプションが続くことがあるので、残りの単語をすべてコマンドとして調べる
+      for (( i = 2; i <= $#words; i++ )); do
+        [[ $words[i] == (-[A-Za-z]#c[A-Za-z]#|--command) ]] && break
+        [[ $words[i] == --command=* ]] && check_command "${words[i]#*=}" $((depth + 1))
+      done
+      for w in "${(@)words[i+1,-1]}"; do check_command "$w" $((depth + 1)); done
       ;;
     gh)
       for raw in "${raws[@]}"; do
@@ -316,6 +364,18 @@ check_simple() { # $1: 入れ子の深さ, 残り: 1つのコマンドの単語 
         (( expands )) && [[ $raw == *query=* ]] && query_expands=1
       done
       check_gh "${(@)words[2,-1]}"
+      ;;
+    *)
+      # find -exec のように、知らないコマンドが gh を実行することがある
+      i=${words[(I)(*/|)gh]}
+      if (( i > 1 )) && [[ $words[i+1] == api || -n ${repo_groups[(re)$words[i+1]]} ]]; then
+        appended=1
+        check_gh "${(@)words[i+1,-1]}"
+      fi
+      if [[ $w == *'$'* && ( $words[2] == api || -n ${repo_groups[(re)$words[2]]} ) ]]; then
+        appended=1
+        check_gh "${(@)words[2,-1]}"
+      fi
       ;;
   esac
   return 0
