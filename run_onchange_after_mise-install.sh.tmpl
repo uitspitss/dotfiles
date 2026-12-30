@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+
+# run_onchange はスクリプト本文の hash で再実行を判断するので、config.toml の hash を埋め込んで変更に追従させる
+# config.toml hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+
+# chezmoi から呼ばれるときは fish の設定を経由せず ~/.local/bin が PATH にないことがある
+MISE="$(command -v mise || echo "$HOME/.local/bin/mise")"
+"$MISE" install

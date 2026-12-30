@@ -1,0 +1,396 @@
+{
+  "$schema" : "https://raw.githubusercontent.com/manaflow-ai/cmux/main/web/data/cmux.schema.json",
+  "schemaVersion" : 1,
+  "shortcuts" : {
+    "bindings" : {
+      "browserBack" : {
+        "first" : {
+          "command" : false,
+          "control" : true,
+          "key" : "/",
+          "keyCode" : 44,
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "browserForward" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "/",
+          "keyCode" : 44,
+          "option" : true,
+          "shift" : false
+        }
+      },
+      "closeOtherTabsInPane" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "commandPalette" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "x",
+          "keyCode" : 7,
+          "option" : true,
+          "shift" : false
+        }
+      },
+      "diffViewerNextFile" : {
+        "first" : {
+          "command" : true,
+          "control" : true,
+          "key" : "n",
+          "keyCode" : 45,
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "diffViewerPreviousFile" : {
+        "first" : {
+          "command" : true,
+          "control" : true,
+          "key" : "p",
+          "keyCode" : 35,
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "editWorkspaceDescription" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "equalizeSplits" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "findInDirectory" : {
+        "first" : {
+          "command" : false,
+          "control" : true,
+          "key" : "s",
+          "keyCode" : 1,
+          "option" : false,
+          "shift" : true
+        }
+      },
+      "focusHistoryBack" : {
+        "first": {
+          "command": true,
+          "control": false,
+          "key": "[",
+          "keyCode": 33,
+          "option": false,
+          "shift": false
+        }
+      },
+      "focusHistoryForward" : {
+        "first": {
+          "command": true,
+          "control": false,
+          "key": "]",
+          "keyCode": 30,
+          "option": false,
+          "shift": false
+        }
+      },
+      "focusRightSidebar" : {
+        "first" : {
+          "command" : true,
+          "control" : true,
+          "key" : "x",
+          "keyCode" : 7,
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "moveSurfaceLeft" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "moveSurfaceRight" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "moveSurfaceToNextPane" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "moveSurfaceToPaneDown" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "moveSurfaceToPaneLeft" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "moveSurfaceToPaneRight" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "moveSurfaceToPaneUp" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "moveSurfaceToPreviousPane" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "moveWorkspaceDown" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "moveWorkspaceUp" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "nextSidebarTab" : {
+        "first" : {
+          "command" : true,
+          "control" : true,
+          "key" : "n",
+          "keyCode" : 45,
+          "option" : false,
+          "shift" : true
+        }
+      },
+      "nextSurface" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "openBrowser" : {
+        "first" : {
+          "command" : true,
+          "control" : false,
+          "key" : "t",
+          "keyCode" : 17,
+          "option" : true,
+          "shift" : false
+        }
+      },
+      "openDiffViewer" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "prevSidebarTab" : {
+        "first" : {
+          "command" : true,
+          "control" : true,
+          "key" : "p",
+          "keyCode" : 35,
+          "option" : false,
+          "shift" : true
+        }
+      },
+      "prevSurface" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "saveLayoutTemplate" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "showHideAllWindows" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "splitBrowserDown" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "splitBrowserRight" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "switchRightSidebarToDock" : {
+        "first" : {
+          "command" : false,
+          "control" : true,
+          "key" : "5",
+          "keyCode" : 23,
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "switchRightSidebarToFeed" : {
+        "first" : {
+          "command" : false,
+          "control" : true,
+          "key" : "4",
+          "keyCode" : 21,
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "toggleCanvasLayout" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "toggleChecklistItemComplete" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "toggleFileExplorer" : {
+        "first" : {
+          "command" : true,
+          "control" : false,
+          "key" : "b",
+          "keyCode" : 11,
+          "option" : false,
+          "shift" : true
+        }
+      },
+      "toggleFullScreen" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "toggleTerminalCopyMode" : {
+        "first" : {
+          "command" : false,
+          "control" : false,
+          "key" : "",
+          "option" : false,
+          "shift" : false
+        }
+      },
+      "newPaneAutoLayout": {
+        "first": {
+          "command": false,
+          "control": false,
+          "key": "",
+          "option": false,
+          "shift": false
+        }
+      },
+      "focusHistoryLast": {
+        "first": {
+          "command": true,
+          "control": true,
+          "key": "\t",
+          "keyCode": 48,
+          "option": false,
+          "shift": false
+        }
+      }
+    }
+  },
+  "app": {
+    "accentColor": "system"
+  }
+}

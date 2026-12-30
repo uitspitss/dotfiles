@@ -1,0 +1,24 @@
+#!/bin/sh
+# ディレクトリごとに gh の GitHub アカウントを切り替えるラッパー。
+# mise の [env] で GH_TOKEN を設定すると npm の postinstall など無関係な子プロセスにもトークンが渡るため、
+# gh を呼ぶときだけ渡す。gh auth switch はグローバルに切り替わるので使わない。
+# 対応表は公開しない ~/.config/gh-dir-accounts に「<ディレクトリ> <アカウント>」を1行ずつ書く (~ 可、# はコメント)。
+# GH_TOKEN が既に設定されていればそちらを優先する。
+real=/opt/homebrew/opt/gh/bin/gh
+map="${XDG_CONFIG_HOME:-$HOME/.config}/gh-dir-accounts"
+
+if [ -z "$GH_TOKEN" ] && [ -r "$map" ]; then
+  while read -r dir account _; do
+    case "$dir" in '' | '#'*) continue ;; esac
+    case "$dir" in '~'/*) dir="$HOME/${dir#'~/'}" ;; esac
+    dir="${dir%/}"
+    case "$PWD/" in
+      "$dir"/*)
+        token=$("$real" auth token --user "$account") || exit 1
+        GH_TOKEN=$token exec "$real" "$@"
+        ;;
+    esac
+  done < "$map"
+fi
+
+exec "$real" "$@"

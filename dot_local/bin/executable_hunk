@@ -1,0 +1,12 @@
+#!/bin/sh
+# hunk gh は gh CLI を使わず GH_TOKEN / GITHUB_TOKEN だけで認証するため、private リポジトリの PR が見えない。
+# トークンを常時 export しないよう、hunk gh のときだけ gh (ディレクトリ別アカウント切替ラッパー) から取得して渡す。
+real=/opt/homebrew/opt/hunk/bin/hunk
+
+if [ "$1" = gh ] && [ -z "$GH_TOKEN" ] && [ -z "$GITHUB_TOKEN" ]; then
+  if token=$(gh auth token 2>/dev/null) && [ -n "$token" ]; then
+    GH_TOKEN=$token exec "$real" "$@"
+  fi
+fi
+
+exec "$real" "$@"

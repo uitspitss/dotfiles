@@ -1,0 +1,106 @@
+{
+  "title": "F21, F22, F23, F24, F1 to open Apps",
+  "rules": [
+    {
+      "description": "F21 to open Google Chrome",
+      "manipulators": [
+        {
+          "from": {
+            "key_code": "f21"
+          },
+          "to": [
+            {
+              "shell_command": "open '/Applications/Google Chrome.app'"
+            }
+          ],
+          "type": "basic"
+        }
+      ]
+    },
+    {
+      "description": "F22 to open Shift",
+      "manipulators": [
+        {
+          "from": {
+            "key_code": "f22"
+          },
+          "to": [
+            {
+              "shell_command": "open '/Applications/Shift.app'"
+            }
+          ],
+          "type": "basic"
+        }
+      ]
+    },
+    {
+      "description": "F23 to open Ghostty",
+      "manipulators": [
+        {
+          "from": {
+            "key_code": "f23"
+          },
+          "to": [
+            {
+              "shell_command": "open '/Applications/Ghostty.app'"
+            }
+          ],
+          "type": "basic"
+        }
+      ]
+    },
+    {
+      "description": "F24 to open VSCode",
+      "manipulators": [
+        {
+          "from": {
+            "key_code": "f24"
+          },
+          "to": [
+            {
+              "shell_command": "open '/Applications/Visual Studio Code.app'"
+            }
+          ],
+          "type": "basic"
+        }
+      ]
+    },
+    {
+      "description": "F20 to open Dash",
+      "manipulators": [
+        {
+          "from": {
+            "key_code": "f20"
+          },
+          "to": [
+            {
+              "shell_command": "open '/Applications/Dash.app'"
+            }
+          ],
+          "type": "basic"
+        }
+      ]
+    },
+    {
+      "description": "⌘+F13 to open Claude",
+      "manipulators": [
+        {
+          "from": {
+            "key_code": "f13",
+            "modifiers": {
+              "mandatory": [
+                "command"
+              ]
+            }
+          },
+          "to": [
+            {
+              "shell_command": "open '/Applications/Claude.app'"
+            }
+          ],
+          "type": "basic"
+        }
+      ]
+    }
+  ]
+}

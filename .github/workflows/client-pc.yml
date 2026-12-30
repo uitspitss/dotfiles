@@ -1,0 +1,59 @@
+name: client-pc
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: client-pc-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: brew install chezmoi fish gitleaks
+      - name: リポジトリ全体を検査
+        run: client-pc/check.sh .
+        env: &patterns
+          NON_PUBLIC_PATTERNS: ${{ secrets.NON_PUBLIC_PATTERNS }}
+          # fork からの PR には secrets が渡らないので、公開する push のときだけ必須にする
+          REQUIRE_PATTERNS: ${{ github.event_name == 'push' && '1' || '0' }}
+      - name: 配布物を作って検査
+        run: client-pc/build.sh
+        env: *patterns
+      - run: client-pc/test.sh
+      - run: client-pc/test-check.sh
+      - run: client-pc/test-guard.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: client-pc
+          path: dist/
+          if-no-files-found: error
+
+  # 書き込み権限は、リポジトリのスクリプトを実行しないこのジョブだけに渡す
+  publish:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: client-pc
+          path: dist
+      # 取得先の URL を固定するため、同じタグのファイルを差し替える
+      - run: |
+          gh release view client-pc >/dev/null 2>&1 ||
+            gh release create client-pc --title "案件PCへの配布物" --notes "main から自動で作成。使い方は docs/client-pc.md"
+          gh release upload client-pc dist/client-pc.tar.gz dist/client-pc.tar.gz.sha256 --clobber

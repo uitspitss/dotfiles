@@ -1,0 +1,8 @@
+{
+  "toolbar.toggle": null,
+  "page.forward": "alt+/",
+  "page.back": "ctrl+/",
+  "find": "ctrl+s",
+  "tab.close": "ctrl+w",
+  "palette": "ctrl+k"
+}

@@ -1,0 +1,11 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+set -euo pipefail
+
+# before スクリプトの時点では ~/.Brewfile がまだ配置されていない可能性があるので、ソースの中身を埋め込んで渡す。
+# 埋め込むことで Brewfile が変わったときに run_onchange が再実行される。
+# Brewfile を変えるたびに既存パッケージ全部の upgrade が走ると重いので、ここではインストールだけにして `brew upgrade` は手動で行う。
+brew bundle --no-upgrade --file=- <<'EOF'
+{{ include "dot_Brewfile" | trim }}
+EOF
+{{ end -}}

@@ -1,0 +1,17 @@
+# pre-commit フック (~/.config/git/gitleaks-pre-commit.sh) で使う共通設定。
+# リポジトリ直下に .gitleaks.toml があればそちらが優先される。
+
+[extend]
+useDefault = true
+
+# 標準ルールには AWS シークレットキー専用のものがなく、汎用の generic-api-key ではまれに見逃すため
+[[rules]]
+id = "aws-secret-access-key"
+description = "AWS のシークレットアクセスキー"
+regex = '''(?i)(?:secret|aws)[ _.-]?(?:access[ _.-]?)?key["']?\s*(?:=>|:=|=|:|,)\s*["'`]?([a-z0-9/+]{40})(?:[^a-z0-9/+=]|$)'''
+entropy = 3.5
+keywords = ["secret", "aws"]
+
+[[rules.allowlists]]
+description = "AWS のドキュメントに載っている例"
+regexes = ['''EXAMPLEKEY$''']

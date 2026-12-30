@@ -1,0 +1,40 @@
+tap "mobile-dev-inc/tap"
+
+brew "chezmoi"
+brew "cloudflared"
+brew "cmake"
+brew "cocoapods"
+brew "coreutils"
+brew "devcontainer"
+brew "ffmpeg"
+brew "fish"
+brew "fzf"
+# PATH の順番に関係なく ~/.local/bin のラッパーだけが呼ばれるよう、本体はリンクしない
+brew "gh", link: false
+brew "gifski"
+brew "git"
+brew "git-filter-repo"
+brew "gitleaks"
+brew "gnupg"
+# gh と同じ理由でリンクしない
+brew "hunk", link: false
+brew "imagemagick"
+brew "jq"
+brew "mkcert"
+brew "ripgrep"
+brew "rsync"
+brew "tree"
+brew "watch"
+brew "watchman"
+brew "wget"
+brew "worktrunk"
+brew "yt-dlp"
+# code-yeongyu/tap は formula に macOS 用の url しかなく、`tap` 行で明示的に tap すると Linux 向け検証で失敗するので、tap 行を置かずインストール時の暗黙 tap に任せる
+brew "code-yeongyu/tap/comment-checker", trusted: true
+brew "mobile-dev-inc/tap/maestro", trusted: true
+
+cask "1password-cli"
+cask "chatgpt"
+cask "codexbar"
+cask "copilot-cli"
+cask "tailscale-app"

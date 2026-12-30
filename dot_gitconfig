@@ -1,0 +1,91 @@
+# personal で囲んだ区間は、案件PCへの配布物を作るときに client-pc/build.sh が取り除く。
+# 別ファイルに分けて include すると、~/.gitconfig だけをコピーする Dev Containers で名前とメールが失われる
+# >>> personal
+[user]
+	name = uitspitss
+	email = 3781626+uitspitss@users.noreply.github.com
+# <<< personal
+[user]
+	# 名前とメールが未設定のとき、git がホスト名などから推測した値でコミットするのを防ぐ
+	useConfigOnly = true
+[color]
+	ui = true
+# REF: https://blog.gitbutler.com/how-git-core-devs-configure-git/
+[column]
+	ui = auto
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname
+[init]
+	defaultBranch = main
+[diff]
+	algorithm = histogram
+	colorMoved = plain
+	mnemonicPrefix = true
+	renames = true
+[push]
+	default = simple
+	autoSetupRemote = true
+	followTags = true
+	useForceIfIncludes = true
+[fetch]
+	prune = true
+	pruneTags = true
+	all = true
+# >>> personal
+[core]
+	editor = code --wait
+# <<< personal
+[pull]
+	rebase = false
+	ff = only
+[merge]
+	ff = false
+# >>> personal
+[alias]
+  hdiff = -c \"core.pager=hunk pager\" diff
+  hshow = -c \"core.pager=hunk pager\" show
+# <<< personal
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+# 全リポジトリのコミット前に gitleaks で秘密情報を検査する (Git 2.54 以降の設定ベースのフック。古い Git では警告なしで無視される)。
+# core.hooksPath と違い、lefthook などリポジトリ側のフックを上書きしない。
+# Dev Containers のように ~/.gitconfig だけがコピーされる環境でコミットできなくならないよう、スクリプトが無ければ警告して通す
+[hook "gitleaks"]
+	event = pre-commit
+	# 競合のない git merge では pre-commit が動かないため
+	event = pre-merge-commit
+	command = "if [ -x ~/.config/git/gitleaks-pre-commit.sh ]; then ~/.config/git/gitleaks-pre-commit.sh; else echo 'gitleaks-pre-commit.sh が見つからないので秘密情報のチェックを飛ばしました' >&2; fi"
+# >>> personal
+[url "https://github.com/"]
+	insteadOf = git@github.com:
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/opt/gh/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/opt/homebrew/opt/gh/bin/gh auth git-credential
+# <<< personal
+# 公開しない設定 (仕事用 includeIf など)。ファイルがなければ無視される
+#
+# ディレクトリごとに GitHub アカウントを切り替える例 (gh に複数アカウントでログイン済みの前提):
+#   ~/.gitconfig.local:
+#     [includeIf "gitdir:~/job/<org>/"]
+#     	path = ~/.gitconfig.<org>
+#   ~/.gitconfig.<org>:
+#     [user]
+#     	name = ...
+#     	email = ...
+#     [credential "https://github.com"]
+#     	helper =
+#     	helper = "!f() { test \"$1\" = get && echo username=<account> && echo password=$(/opt/homebrew/opt/gh/bin/gh auth token --user <account>); }; f"
+#   GUI やエディタから動く git は PATH に ~/.local/bin がないことがあるので、gh 本体をフルパスで呼ぶ。
+#   gh auth git-credential はアクティブアカウントのトークンしか返さない (username 指定は無視される) ため、
+#   credential.username ではなく helper で gh auth token --user を直接使う。
+#   gh コマンド自体は ~/.local/bin/gh のラッパーが ~/.config/gh-dir-accounts を見て切り替える。
+[include]
+	path = ~/.gitconfig.local

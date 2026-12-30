@@ -1,0 +1,42 @@
+theme = "terminal"   # terminal, auto, any built-in theme id, or custom
+mode = "auto"        # auto, split, unified
+vcs = "git"          # git, jj, sl
+watch = false
+exclude_untracked = false
+line_numbers = true
+tab_width = 4        # tab stops, 1-16
+file_gap = 1         # rows between files, including the ─ rule; 0 hides it
+hunk_gap = 0         # blank rows before later hunks
+wheel_scroll_lines = "auto" # auto acceleration, or a fixed 1-10 rows per event
+wrap_lines = true
+menu_bar = true
+animations = true
+sidebar = "auto"     # "auto", true, false
+agent_notes = true
+prompt_save_view_preferences = false
+transparent_background = false
+
+[extension.hunk-exclude-files]
+patterns = [
+  "**/pnpm-lock.yaml",
+]
+
+[keybindings]
+"hunk.review.stepDown"     = ["ctrl+n", "down", "j"]
+"hunk.review.stepUp"       = ["ctrl+p", "up", "k"]
+"hunk.review.pageDown"     = ["ctrl+v", "pagedown", "space"]
+"hunk.review.pageUp"       = ["alt+v", "pageup", "shift+space"]
+"hunk.review.jumpToTop"    = ["alt+<", "home", "g"]
+"hunk.review.jumpToBottom" = ["alt+>", "end", "G"]
+"hunk.review.scrollCodeRight" = ["ctrl+f", "right", "shift+right"]
+"hunk.review.scrollCodeLeft"  = ["ctrl+b", "left", "shift+left"]
+"hunk.review.alignCurrentLineCenter" = "ctrl+l"
+"hunk.search.find"         = ["ctrl+s", "/"]
+"hunk.history.nextCommit"     = ["ctrl+n", "down", "j"]
+"hunk.history.previousCommit" = ["ctrl+p", "up", "k"]
+"hunk.history.pageDown"       = ["ctrl+v", "pagedown", "space"]
+"hunk.history.pageUp"         = ["alt+v", "pageup", "shift+space"]
+"hunk.history.search"         = ["ctrl+s", "/"]
+"hunk.review.nextNote"     = "alt+n"
+"hunk.review.previousNote" = "alt+p"
+"hunk.review.saveNote"     = "alt+s"

@@ -1,0 +1,51 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+set -euo pipefail
+
+# LaunchServices の plist は macOS が常に書き換えていてマシン固有の値も混ざるので、ファイルではなく API 経由で割り当てる。
+# duti はこの macOS では dyn.* の UTI（.tsx や .lua など）に設定できないため使わない。
+# html は既定ブラウザと連動していて、変えると http/https のリンクまでそのアプリに奪われるので含めない。
+swift - <<'EOF'
+import AppKit
+import UniformTypeIdentifiers
+
+let handlers: [String: [String]] = [
+  "com.microsoft.VSCode": [
+    "md", "markdown", "mdx",
+    "ts", "tsx", "js", "jsx", "mjs", "cjs",
+    "json", "jsonc", "yaml", "yml", "toml",
+    "lua", "py", "rb", "go", "rs",
+    "sh", "bash", "zsh", "fish",
+    "css", "scss", "vue", "svelte",
+    "sql", "graphql", "txt", "xml",
+    "cts", "json5", "astro", "gql", "prisma", "sass", "less",
+    "conf", "env", "ini", "properties", "lock", "diff", "patch",
+    "tf", "hcl", "nix", "tmpl", "vim", "el",
+    "java", "kt", "kts", "scala", "groovy", "gradle", "clj",
+    "cs", "php", "dart", "erl", "hs", "zig",
+    "dockerfile", "makefile", "bat", "ps1",
+    "ipynb", "code-workspace", "rst", "tex",
+  ],
+]
+
+let ws = NSWorkspace.shared
+let group = DispatchGroup()
+
+for (bundleID, exts) in handlers {
+  guard let app = ws.urlForApplication(withBundleIdentifier: bundleID) else {
+    print("skip \(bundleID): not installed"); continue
+  }
+  for ext in exts {
+    guard let type = UTType(filenameExtension: ext) else { continue }
+    if ws.urlForApplication(toOpen: type)?.standardizedFileURL == app.standardizedFileURL { continue }
+    group.enter()
+    ws.setDefaultApplication(at: app, toOpen: type) { err in
+      print(err.map { ".\(ext): failed: \($0)" } ?? ".\(ext) -> \(app.lastPathComponent)")
+      group.leave()
+    }
+  }
+}
+
+group.wait()
+EOF
+{{ end -}}
