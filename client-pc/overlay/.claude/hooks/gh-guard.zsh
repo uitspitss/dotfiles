@@ -266,26 +266,30 @@ shells='(bash|sh|zsh|dash|ksh|fish)'
 # 後ろに書かれた別のコマンドを実行するもの
 wrappers='(env|command|builtin|exec|nohup|time|sudo|nice|timeout|gtimeout|caffeinate|stdbuf|xargs|parallel|noglob|nocorrect)'
 
-# 単語に分けられない文字列に、読み取りだと言い切れない gh があるか
+# 単語に分けられない文字列に、読み取りだと言い切れない gh があるか。
+# 引用符の対応を追えず、どこまでが gh の引数か分からないので、後ろをすべて引数とみなす
 maybe_writes() {
-  local rest=${1//[\\\"\']/} group sub args
-  while [[ $rest =~ '(^|[^A-Za-z0-9_.-])gh[)}`]*[[:space:]]+([^;&|]*)' ]]; do
-    args=(${=match[2]}) rest=${rest[MEND-$#match[2],-1]}
-    group=$args[1] sub=$args[2]
-    # 文章の中の gh には、英数字以外が続くことが多い
-    [[ $group == [A-Za-z\$-]* ]] || continue
-    (( ${ignored_groups[(Ie)$group]} )) && continue
+  local rest=${1//[\\\"\']/} group sub words
+  while [[ $rest =~ '(^|[^A-Za-z0-9_.-])gh[)}`]*[[:space:]]+(.*)$' ]]; do
+    rest=$match[2] words=(${=match[2]})
+    # コミットメッセージなどの文章。シェルの記号は ASCII なので、コマンドの続きではない
+    [[ $words[1] == [^[:ascii:]]* ]] && continue
+    group=${words[1]%%[^A-Za-z0-9-]*} sub=${words[2]%%[^A-Za-z0-9-]*}
     if [[ $group == api ]]; then
-      [[ "$args" == *' '(-[A-Za-z]#[XfF]|--method|--field|--raw-field|--input)* ]] || continue
+      [[ " $rest" == *[[:space:]](-[A-Za-z]#[XfF]|--method|--field|--raw-field|--input)* ]] && return 0
     elif [[ $group == repo ]]; then
-      (( ${repo_ignored[(Ie)$sub]} )) && continue
-    elif (( ${repo_groups[(Ie)$group]} && ${reads[(Ie)$sub]} )); then
-      continue
+      (( ${repo_ignored[(Ie)$sub]} )) || return 0
+    elif (( ${repo_groups[(Ie)$group]} )); then
+      (( ${reads[(Ie)$sub]} )) || return 0
+    elif (( ! ${ignored_groups[(Ie)$group]} )); then
+      return 0
     fi
-    return 0
   done
   return 1
 }
+
+# gh の引数の先頭に見えるか
+starts_gh_args() { [[ $1 == (api|-R*|--repo|--repo=*) ]] || (( ${repo_groups[(Ie)$1]} )) }
 
 check_command() {
   local text=$1 depth=${2:-0} raw nested expands splits
@@ -367,15 +371,12 @@ check_simple() { # $1: 入れ子の深さ, 残り: 1つのコマンドの単語 
       ;;
     *)
       # find -exec のように、知らないコマンドが gh を実行することがある
-      i=${words[(I)(*/|)gh]}
-      if (( i > 1 )) && [[ $words[i+1] == api || -n ${repo_groups[(re)$words[i+1]]} ]]; then
-        appended=1
-        check_gh "${(@)words[i+1,-1]}"
-      fi
-      if [[ $w == *'$'* && ( $words[2] == api || -n ${repo_groups[(re)$words[2]]} ) ]]; then
-        appended=1
-        check_gh "${(@)words[2,-1]}"
-      fi
+      for (( i = 1; i < $#words; i++ )); do
+        if [[ ${words[i]:t} == gh || ( $i == 1 && $w == *'$'* ) ]] && starts_gh_args "$words[i+1]"; then
+          appended=1
+          check_gh "${(@)words[i+1,-1]}"
+        fi
+      done
       ;;
   esac
   return 0

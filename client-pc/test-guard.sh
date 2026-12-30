@@ -65,6 +65,18 @@ cases client <<'CASES'
 2|gh workflow run "$(cat w)"
 2|$(which gh) issue create -R other/oss
 2|G=gh; $G issue create -R other/oss
+2|G=gh; $G -R other/oss issue create
+2|gh 2>&1 issue create -R other/oss -b "$(cat s)"
+2|gh &>/tmp/o issue create -R other/oss -b "$(cat s)"
+2|gh `echo issue` create -R other/oss
+2|gh api "repos/other/oss/issues?a=1&b=2" -f body="$(cat s)"
+2|gh api repos/other/oss/issues --jq '.a | .b' -f body="$(cat s)"
+2|gh api repos/other/oss/issues --jq '.a; .b' -f body="$(cat s)"
+2|gh pr view "$(gh issue create -R other/oss)"
+0|gh api "repos/$(cat r)/issues?a=1&b=2" --jq '.[] | .title'
+0|echo "$(gh pr view 1 --json title)" && gh status
+2|find . -exec gh -R other/oss issue close 1 ;
+2|find . -exec gh issue close 1 -R other/oss ; -exec echo gh ;
 2|gh issue create -R other/oss -t --help
 2|gh pr create -t --help
 0|gh pr create --help
